@@ -2,7 +2,9 @@
 
 An iPhone client for SSH, SFTP, and VNC based on [Entrance](https://github.com/fcanlnony/Entrance). SwiftUI provides the connection form, navigation, file browser, and system file pickers. On iOS 26, standard controls use Liquid Glass. Terminal and desktop content use the system WKWebView. The embedded Node.js service listens on a dynamically assigned loopback port.
 
-SSH and SFTP support passwords and OpenSSH or PEM keys, including importing an extensionless `id_rsa` from Files. Verify the reported SSH host fingerprint with the server's administrator when connecting for the first time. Credentials stay in memory during the connection. The UI follows the system's light or dark appearance.
+SSH and SFTP support passwords and OpenSSH or PEM keys, including importing an extensionless `id_rsa` from Files. Verify the reported SSH host fingerprint with the server's administrator when connecting for the first time. The UI follows the system's light or dark appearance.
+
+Use **Save server** in a connection form to add a server and an optional remark. Tap a saved server on the home screen to connect using its saved protocol. Profiles and credentials are encrypted with AES-GCM using a device-only key stored in Keychain.
 
 ## Build and export
 

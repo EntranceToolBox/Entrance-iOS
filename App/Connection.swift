@@ -1,6 +1,6 @@
 import Foundation
 
-enum RemoteTool: String, CaseIterable, Identifiable, Codable {
+enum RemoteTool: String, CaseIterable, Identifiable, Codable, Sendable {
     case ssh, sftp, vnc
 
     var id: Self { self }
@@ -31,7 +31,7 @@ enum Authentication: String, CaseIterable, Identifiable {
     var title: String { self == .password ? "Password" : "Private key" }
 }
 
-struct Connection: Identifiable, Hashable {
+struct Connection: Identifiable, Hashable, Codable, Sendable {
     var id = UUID()
     let tool: RemoteTool
     let host: String
@@ -41,6 +41,21 @@ struct Connection: Identifiable, Hashable {
     let privateKey: String
     let passphrase: String
     var hostFingerprint: String?
+
+    var homeAddress: String {
+        let octets = host.split(separator: ".", omittingEmptySubsequences: false)
+        guard octets.count == 4, octets.allSatisfy({ octet in
+            (1...3).contains(octet.utf8.count)
+                && octet.utf8.allSatisfy { (48...57).contains($0) }
+                && Int(octet).map { $0 <= 255 } == true
+        }) else { return host }
+        return "\(octets[0]).\(octets[1]).***.***"
+    }
+
+    func sameServer(as other: Connection) -> Bool {
+        tool == other.tool && port == other.port && username == other.username
+            && host.caseInsensitiveCompare(other.host) == .orderedSame
+    }
 
     var arguments: [String: Any] {
         var values: [String: Any] = [

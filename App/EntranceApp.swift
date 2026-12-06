@@ -19,8 +19,113 @@ struct EntranceApp: App {
 
 private struct ConnectionsView: View {
     let runtime: MobileRuntime
-    @State private var tool: RemoteTool = .ssh
+    @State private var path: [Destination] = []
+    @State private var servers: [SavedServer] = []
+    @State private var loading = true
+    @State private var loadFailed = false
+
+    private enum Destination: Hashable {
+        case form(RemoteTool)
+        case session(Connection)
+    }
+
+    var body: some View {
+        NavigationStack(path: $path) {
+            List {
+                Section("Saved servers") {
+                    if loading {
+                        ProgressView("Loading saved servers")
+                    } else if loadFailed {
+                        Text("Could not open saved servers.").foregroundStyle(.secondary)
+                        Button("Retry saved servers") { Task { await load() } }
+                    } else if servers.isEmpty {
+                        Text("No saved servers").foregroundStyle(.secondary)
+                    }
+                    ForEach(servers) { server in
+                        NavigationLink(value: Destination.session(server.connection)) {
+                            serverRow(server)
+                        }
+                    }
+                }
+                Section("New connection") {
+                    ForEach(RemoteTool.allCases) { tool in
+                        NavigationLink(value: Destination.form(tool)) {
+                            Label(tool.title, systemImage: tool.symbol)
+                        }
+                    }
+                }
+            }
+            .navigationTitle("Entrance")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Image("EntranceLogo")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 31, height: 31)
+                        .padding(2)
+                        .background(Color(red: 0.93, green: 0.94, blue: 0.95), in: .rect(cornerRadius: 8))
+                        .accessibilityHidden(true)
+                }
+            }
+            .navigationDestination(for: Destination.self) { destination in
+                switch destination {
+                case .form(let tool):
+                    ConnectionForm(runtime: runtime, tool: tool) { connection in
+                        path.append(.session(connection))
+                    } save: { server in
+                        servers = try await SavedServerStore.shared.save(server)
+                        loading = false
+                        loadFailed = false
+                        if path.last == .form(tool) { path.removeLast() }
+                    }
+                case .session(let connection):
+                    RemoteSession(connection: connection, runtime: runtime)
+                }
+            }
+            .task { await load() }
+        }
+    }
+
+    private func serverRow(_ server: SavedServer) -> some View {
+        let address = server.connection.homeAddress
+        return HStack(spacing: 12) {
+            Image(systemName: server.connection.tool.symbol)
+                .foregroundStyle(.tint)
+                .frame(width: 28)
+                .accessibilityLabel(server.connection.tool.title)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(server.remark.isEmpty ? address : server.remark)
+                    .font(.title3.bold())
+                if !server.remark.isEmpty {
+                    Text(address)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+        .padding(.vertical, 4)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func load() async {
+        loading = true
+        defer { loading = false }
+        do {
+            servers = try await SavedServerStore.shared.load()
+            loadFailed = false
+        } catch {
+            loadFailed = true
+        }
+    }
+}
+
+private struct ConnectionForm: View {
+    let runtime: MobileRuntime
+    let onConnect: (Connection) -> Void
+    let save: (SavedServer) async throws -> Void
+    @State private var tool: RemoteTool
     @State private var host = ""
+    @State private var remark = ""
     @State private var username = ""
     @State private var port = ""
     @State private var authentication: Authentication = .password
@@ -31,21 +136,26 @@ private struct ConnectionsView: View {
     @State private var showingKeyImporter = false
     @State private var showingKeyEditor = false
     @State private var keyError: String?
-    @State private var session: Connection?
+    @State private var saving = false
+    @State private var saveFailed = false
+
+    init(runtime: MobileRuntime, tool: RemoteTool, onConnect: @escaping (Connection) -> Void,
+         save: @escaping (SavedServer) async throws -> Void) {
+        self.runtime = runtime
+        self.onConnect = onConnect
+        self.save = save
+        _tool = State(initialValue: tool)
+    }
 
     var body: some View {
-        NavigationStack {
-            VStack(spacing: 0) { configurationForm }
-            .navigationTitle("Entrance")
+        configurationForm
+            .navigationTitle(tool.title)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Connect", systemImage: "arrow.right.circle", action: connect)
                         .buttonStyle(.borderedProminent)
-                        .disabled(!canConnect)
+                        .disabled(runtime.endpoint == nil || !isValid || saving)
                 }
-            }
-            .navigationDestination(item: $session) { connection in
-                RemoteSession(connection: connection, runtime: runtime)
             }
             .onChange(of: tool) { _, _ in
                 port = ""
@@ -74,7 +184,9 @@ private struct ConnectionsView: View {
             } message: {
                 Text(keyError ?? "")
             }
-        }
+            .alert("Could not save the server", isPresented: $saveFailed) {
+                Button("OK", role: .cancel) {}
+            }
     }
 
     private var configurationForm: some View {
@@ -92,6 +204,7 @@ private struct ConnectionsView: View {
             }
 
             Section("Server") {
+                TextField("Remark (optional)", text: $remark)
                 TextField("Hostname or IP address", text: $host)
                     .textContentType(.URL)
                     .textInputAutocapitalization(.never)
@@ -141,6 +254,11 @@ private struct ConnectionsView: View {
                 }
             }
 
+            Section {
+                Button("Save server", systemImage: "bookmark", action: saveServer)
+                    .disabled(!isValid || saving)
+            }
+
             if let error = runtime.error {
                 Section {
                     Label(error, systemImage: "exclamationmark.circle")
@@ -159,19 +277,20 @@ private struct ConnectionsView: View {
         return value
     }
 
-    private var canConnect: Bool {
-        guard runtime.endpoint != nil,
-              !host.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+    private var isValid: Bool {
+        guard !host.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
               targetPort != nil else { return false }
         if tool == .vnc { return true }
         guard !username.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }
-        return authentication == .password ? !password.isEmpty : !privateKey.isEmpty
+        if authentication == .password { return !password.isEmpty }
+        return !privateKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            && privateKey.utf8.count <= 65536
     }
 
-    private func connect() {
-        guard let targetPort else { return }
+    private func makeConnection() -> Connection? {
+        guard isValid, let targetPort else { return nil }
         let usesKey = tool != .vnc && authentication == .privateKey
-        session = Connection(
+        return Connection(
             tool: tool,
             host: host.trimmingCharacters(in: .whitespacesAndNewlines),
             port: targetPort,
@@ -180,6 +299,26 @@ private struct ConnectionsView: View {
             privateKey: usesKey ? privateKey : "",
             passphrase: usesKey ? passphrase : ""
         )
+    }
+
+    private func saveServer() {
+        guard !saving, let connection = makeConnection() else { return }
+        let server = SavedServer(connection: connection,
+                                 remark: remark.trimmingCharacters(in: .whitespacesAndNewlines))
+        saving = true
+        Task {
+            defer { saving = false }
+            do {
+                try await save(server)
+            } catch {
+                saveFailed = true
+            }
+        }
+    }
+
+    private func connect() {
+        guard runtime.endpoint != nil, let connection = makeConnection() else { return }
+        onConnect(connection)
         password = ""
         privateKey = ""
         passphrase = ""

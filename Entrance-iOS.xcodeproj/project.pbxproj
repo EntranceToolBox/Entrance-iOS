@@ -13,6 +13,7 @@
         000000000000000000000025 /* SFTPClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000015; };
         000000000000000000000026 /* SFTPBrowser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000016; };
         000000000000000000000027 /* RemoteConsole.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000017; };
+        00000000000000000000002C /* SavedServerStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000001F; };
         000000000000000000000028 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000018; };
         000000000000000000000029 /* runtime in Resources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000001B; };
         00000000000000000000002A /* NodeMobile.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 00000000000000000000001C; };
@@ -50,6 +51,7 @@
         00000000000000000000001C /* NodeMobile.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = NodeMobile.xcframework; path = Runtime/NodeMobile.xcframework; sourceTree = SOURCE_ROOT; };
         00000000000000000000001D /* Entrance.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Entrance.app; sourceTree = BUILT_PRODUCTS_DIR; };
         00000000000000000000001E /* Entrance.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Entrance.xcconfig; sourceTree = "<group>"; };
+        00000000000000000000001F /* SavedServerStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedServerStore.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -73,7 +75,7 @@
                 000000000000000000000011, 000000000000000000000012, 000000000000000000000013,
                 000000000000000000000014, 000000000000000000000015, 000000000000000000000016,
                 000000000000000000000017, 000000000000000000000018, 000000000000000000000019,
-                00000000000000000000001A, 00000000000000000000001E,
+                00000000000000000000001A, 00000000000000000000001E, 00000000000000000000001F,
             );
             path = App;
             sourceTree = "<group>";
@@ -133,7 +135,7 @@
             files = (
                 000000000000000000000021, 000000000000000000000022, 000000000000000000000023,
                 000000000000000000000024, 000000000000000000000025, 000000000000000000000026,
-                000000000000000000000027,
+                000000000000000000000027, 00000000000000000000002C,
             );
             runOnlyForDeploymentPostprocessing = 0;
         };
