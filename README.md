@@ -6,7 +6,15 @@ SSH and SFTP support passwords and OpenSSH or PEM keys, including importing an e
 
 ## Build and export
 
-Use macOS with Xcode 26 or newer and the iOS device SDK, plus Node.js and npm for staging. Put a device-compatible `NodeMobile.xcframework` in `Runtime/`. The archive includes it and links its `node_start` entry point. [Node.js Mobile for iOS](https://nodejs-mobile.github.io/docs/guide/guide-ios/getting-started/) · [Node.js Mobile releases](https://github.com/nodejs-mobile/nodejs-mobile/releases)
+Use macOS with Xcode 26 or newer and the iOS device SDK, plus Node.js and npm for staging. Install Python 3.11, GNU Make, `patch`, and `rsync` to compile Node.js Mobile. On Apple silicon, Rosetta is needed for the upstream x86_64 simulator build. The build compiles the pinned `nodejs-mobile` submodule and places `NodeMobile.xcframework` in `Runtime/`. [Node.js Mobile source](https://github.com/nodejs-mobile/nodejs-mobile)
+
+Initialize the submodule after cloning or updating the repository:
+
+```sh
+git submodule update --init --recursive
+```
+
+To compile only the runtime, run `bash scripts/build-node-runtime.sh`. On Linux, this builds the iPhone ARM64 framework with Clang, GCC, LLVM tools, and the iOS device SDK. It uses xtool's installed Darwin SDK and linker by default. Set `IOS_SDK_DIR` and `IOS_LINKER` to use other paths. Set `NODE_MOBILE_JOBS` to adjust parallel compilation on Linux.
 
 The build reads the selected Entrance sources from the pinned `main` commit in a local Git checkout. Set `ENTRANCE_SOURCE_DIR` if your checkout is elsewhere.
 
@@ -33,6 +41,7 @@ Set `ENTRANCE_BUNDLE_ID` if the provisioning profile uses a different bundle ide
 To prepare a build for opening in Xcode directly:
 
 ```sh
+bash scripts/build-node-runtime.sh
 node scripts/stage-entrance.js ../Entrance build/runtime Web
 open Entrance-iOS.xcodeproj
 ```

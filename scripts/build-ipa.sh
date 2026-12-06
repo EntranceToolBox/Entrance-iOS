@@ -21,10 +21,6 @@ if (( sdk_major < 26 )); then
     echo "Select an Xcode installation with the iOS 26 SDK or newer." >&2
     exit 1
 fi
-if [[ ! -f "$project_dir/Runtime/NodeMobile.xcframework/Info.plist" ]]; then
-    echo "Place the NodeMobile.xcframework in $project_dir/Runtime/." >&2
-    exit 1
-fi
 if ! command -v node >/dev/null || ! command -v npm >/dev/null; then
     echo "Node.js and npm are needed to stage the app's JavaScript resources." >&2
     exit 1
@@ -51,6 +47,7 @@ else
     signing_settings=(DEVELOPMENT_TEAM="$APPLE_TEAM_ID")
 fi
 
+bash "$project_dir/scripts/build-node-runtime.sh"
 node "$project_dir/scripts/stage-entrance.js" "$entrance_repo" "$project_dir/build/runtime" "$project_dir/Web"
 
 xcodebuild archive \

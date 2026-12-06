@@ -1,0 +1,32 @@
+--- a/configure.py
++++ b/configure.py
+@@ -2174,7 +2174,7 @@
+ elif flavor == 'win' and sys.platform != 'msys':
+   gyp_args += ['-f', 'msvs', '-G', 'msvs_version=auto']
+ else:
+-  gyp_args += ['-f', 'make-' + flavor]
++  gyp_args += ['-f', 'make-linux', '-DOS=ios'] if flavor == 'ios' else ['-f', 'make-' + flavor]
+
+ if options.compile_commands_json:
+   gyp_args += ['-f', 'compile_commands_json']
+--- a/tools/v8_gypfiles/v8.gyp
++++ b/tools/v8_gypfiles/v8.gyp
+@@ -1187,10 +1187,14 @@
+           ]
+         }],
+         ['OS == "ios"', {
+-          'sources': [
+-            '<(V8_ROOT)/src/base/debug/stack_trace_posix.cc',
+-            '<(V8_ROOT)/src/base/platform/platform-darwin.cc',
+-          ]
++          'sources': ['<(V8_ROOT)/src/base/debug/stack_trace_posix.cc'],
++          'target_conditions': [
++            ['_toolset == "host" and host_os == "linux"', {
++              'sources': ['<(V8_ROOT)/src/base/platform/platform-linux.cc'],
++            }, {
++              'sources': ['<(V8_ROOT)/src/base/platform/platform-darwin.cc'],
++            }],
++          ],
+         }],
+         ['is_win', {
+           'sources': [
