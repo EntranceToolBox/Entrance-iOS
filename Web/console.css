@@ -1,0 +1,23 @@
+:root {
+    color-scheme: light dark;
+    background: #f6f7f8;
+}
+@media (prefers-color-scheme: dark) {
+    :root {
+        background: #101113;
+    }
+}
+html, body, #surface {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+#surface.terminal {
+    box-sizing: border-box;
+    padding: 8px;
+}
+#surface.desktop {
+    background: #161719;
+    touch-action: none;
+}

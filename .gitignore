@@ -1,0 +1,17 @@
+AGENTS.md
+/build/
+/Runtime/
+/Xcode/
+/DerivedData/
+/.bsp/
+/.build/
+/.swiftpm/
+/xtool/
+/xtool.yml
+node_modules/
+xcuserdata/
+*.ipa
+*.xcarchive
+*.xcframework
+*.dSYM/
+*.xip

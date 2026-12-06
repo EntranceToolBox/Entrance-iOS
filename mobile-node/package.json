@@ -1,0 +1,10 @@
+{
+  "name": "entrance-mobile-node",
+  "version": "0.1.0",
+  "private": true,
+  "dependencies": {
+    "express": "4.22.3",
+    "ssh2": "1.17.0",
+    "ws": "8.23.0"
+  }
+}
