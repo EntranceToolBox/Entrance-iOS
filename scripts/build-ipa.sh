@@ -72,6 +72,7 @@ if [[ "$mode" == --unsigned ]]; then
             codesign --remove-signature "$bundle"
         fi
     done
+    python3.11 "$project_dir/scripts/verify-ios-linkedit.py" "$app"
 
     ipa_name=Entrance-iOS-unsigned.ipa
     ditto -c -k --norsrc --keepParent "$staging_dir/Payload" "$staging_dir/$ipa_name"

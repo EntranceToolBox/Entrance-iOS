@@ -1,0 +1,24 @@
+--- a/lib/protocol/crypto.js
++++ b/lib/protocol/crypto.js
+@@ -1578,6 +1578,8 @@
+   MAC_INFO,
+   bindingAvailable: !!binding,
+   init: (() => {
++    if (typeof WebAssembly === 'undefined')
++      return Promise.resolve();
+     // eslint-disable-next-line no-async-promise-executor
+     return new Promise(async (resolve, reject) => {
+       try {
+--- a/lib/protocol/constants.js
++++ b/lib/protocol/constants.js
+@@ -78,7 +78,9 @@
+ 
+ const canUseCipher = (() => {
+   const ciphers = crypto.getCiphers();
+-  return (name) => ciphers.includes(CIPHER_INFO[name].sslName);
++  return (name) => (name !== 'chacha20-poly1305@openssh.com'
++                    || bindingAvailable || typeof WebAssembly !== 'undefined')
++                   && ciphers.includes(CIPHER_INFO[name].sslName);
+ })();
+ let DEFAULT_CIPHER = [
+   // http://tools.ietf.org/html/rfc5647

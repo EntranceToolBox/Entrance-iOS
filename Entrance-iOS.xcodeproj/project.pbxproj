@@ -13,6 +13,7 @@
         000000000000000000000025 /* SFTPClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000015; };
         000000000000000000000026 /* SFTPBrowser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000016; };
         000000000000000000000027 /* RemoteConsole.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000017; };
+        00000000000000000000002D /* AboutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000010; };
         00000000000000000000002C /* SavedServerStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000001F; };
         000000000000000000000028 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000018; };
         000000000000000000000029 /* runtime in Resources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000001B; };
@@ -37,6 +38,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+        000000000000000000000010 /* AboutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutView.swift; sourceTree = "<group>"; };
         000000000000000000000011 /* EntranceApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntranceApp.swift; sourceTree = "<group>"; };
         000000000000000000000012 /* Connection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Connection.swift; sourceTree = "<group>"; };
         000000000000000000000013 /* MobileRuntime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MobileRuntime.swift; sourceTree = "<group>"; };
@@ -76,6 +78,7 @@
                 000000000000000000000014, 000000000000000000000015, 000000000000000000000016,
                 000000000000000000000017, 000000000000000000000018, 000000000000000000000019,
                 00000000000000000000001A, 00000000000000000000001E, 00000000000000000000001F,
+                000000000000000000000010,
             );
             path = App;
             sourceTree = "<group>";
@@ -135,7 +138,7 @@
             files = (
                 000000000000000000000021, 000000000000000000000022, 000000000000000000000023,
                 000000000000000000000024, 000000000000000000000025, 000000000000000000000026,
-                000000000000000000000027, 00000000000000000000002C,
+                000000000000000000000027, 00000000000000000000002C, 00000000000000000000002D,
             );
             runOnlyForDeploymentPostprocessing = 0;
         };

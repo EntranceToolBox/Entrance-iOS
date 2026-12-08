@@ -125,6 +125,9 @@ async function stageInto(directory) {
     execFileSync('npm', ['ci', '--omit=optional', '--ignore-scripts', '--no-bin-links', '--no-audit', '--no-fund'], {
         cwd: directory, stdio: 'inherit',
     });
+    execFileSync('patch', ['-p1', '-F', '0', '-i', path.join(__dirname, 'patches', 'ssh2-jitless.patch')], {
+        cwd: path.join(directory, 'node_modules', 'ssh2'), stdio: 'inherit',
+    });
 }
 
 async function stage() {

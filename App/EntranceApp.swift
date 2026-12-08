@@ -27,6 +27,7 @@ private struct ConnectionsView: View {
     private enum Destination: Hashable {
         case form(RemoteTool)
         case session(Connection)
+        case about
     }
 
     var body: some View {
@@ -58,13 +59,10 @@ private struct ConnectionsView: View {
             .navigationTitle("Entrance")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Image("EntranceLogo")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 31, height: 31)
-                        .padding(2)
-                        .background(Color(red: 0.93, green: 0.94, blue: 0.95), in: .rect(cornerRadius: 8))
-                        .accessibilityHidden(true)
+                    NavigationLink(value: Destination.about) {
+                        Label("About", systemImage: "info.circle")
+                            .labelStyle(.iconOnly)
+                    }
                 }
             }
             .navigationDestination(for: Destination.self) { destination in
@@ -80,6 +78,8 @@ private struct ConnectionsView: View {
                     }
                 case .session(let connection):
                     RemoteSession(connection: connection, runtime: runtime)
+                case .about:
+                    AboutView()
                 }
             }
             .task { await load() }
